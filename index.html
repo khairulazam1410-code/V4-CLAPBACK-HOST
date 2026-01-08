@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <title>HOST - Clapback (12 Situasi)</title>
+    <title>HOST - Clapback (Sync Fix)</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #1e272e; color: white; display: flex; height: 100vh; margin: 0; overflow: hidden; }
         .sit-panel { width: 35%; background: #2c3e50; padding: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; border-right: 5px solid #f1c40f; position: relative; }
@@ -27,16 +27,13 @@
         .btn-wild { background: #8e44ad; color: white; }
         .btn-next { background: #f1c40f; color: #2c3e50; }
         @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes pop { from { transform:scale(0); } to { transform:scale(1); } }
     </style>
 </head>
 <body>
 
     <div class="sit-panel">
         <div class="topic-badge" id="topicBadge">Menunggu...</div>
-        <div class="card-sit">
-            <span id="sitText">Tekan 'Next' untuk mula</span>
-        </div>
+        <div class="card-sit"><span id="sitText">Tekan 'Next' untuk mula</span></div>
         <div class="wild-card" id="wildText">⚡ WILD CARD!</div>
         <div class="controls">
             <button class="btn-reset" onclick="resetGame()">🗑️ Reset</button>
@@ -46,18 +43,15 @@
     </div>
 
     <div class="resp-panel">
-        <div class="resp-header">
-            <span style="font-size:1.5rem; color:#2c3e50;">Respon Peserta</span>
-            <span id="count" style="background:#bdc3c7; padding:5px 15px; border-radius:20px; color:white;">0 Respon</span>
-        </div>
+        <div class="resp-header"><span>Respon Peserta</span><span id="count">0 Respon</span></div>
         <div class="resp-grid" id="grid"></div>
     </div>
 
     <script>
-        // URL SCRIPT
+        // URL SCRIPT BARU ANDA
         const scriptUrl = 'https://script.google.com/macros/s/AKfycbyrG2sYahHnR1e5V1Qz1hw-4hY6jQ7Nvt66o3k6I1tiDcO6BQc82Zr6XhYZ33TYtpKgrw/exec';
 
-        // === 1. SENARAI SITUASI (12 ITEMS) ===
+        // === 12 SITUASI (TAGS MESTI MATCH DENGAN PLAYER) ===
         const situations = [
             { tag: "age", text: "Awak kaunselor muda, boleh ke handle kes macam ni?" },
             { tag: "gender", text: "Awak perempuan, memanglah awak lebih emosional." },
@@ -73,142 +67,41 @@
             { tag: "minimise", text: "Saya rasa saya terlalu membesar-besarkan benda ni… orang lain boleh je lalui." }
         ];
 
-        // === 2. DATABASE JAWAPAN (WARNA) ===
-        const dbGreen = [
-            "Saya faham kebimbangan itu. Pada masa yang sama, saya nak kita berbincang dengan cara yang saling menghormati supaya sesi ini boleh membantu awak.",
-            "Bila ayat itu disebut, ia boleh terasa merendahkan. Saya nak pastikan kita kekal dalam ruang yang saling menghormati.",
-            "Saya ingin teruskan sesi ini dengan fokus pada keperluan awak, tanpa menilai berdasarkan umur atau label.",
-            "Saya boleh jelaskan peranan dan pengalaman saya, dan pada masa yang sama saya perlukan cara bercakap yang tidak merendahkan supaya sesi ini kekal selamat.",
-            "Bila ayat itu digunakan, ia boleh terasa seperti satu andaian. Saya nak kita berbincang dengan cara yang saling menghormati.",
-            "Ayat itu boleh menjejaskan kepercayaan dalam sesi. Saya mahu kita kekal fokus pada isu, bukan label.",
-            "Saya komited untuk membantu awak secara profesional, dan pada masa yang sama saya perlu kita elakkan andaian berasaskan jantina.",
-            "Saya boleh teruskan sesi ini dengan baik, dan itu memerlukan cara bercakap yang tidak merendahkan berdasarkan jantina.",
-            "Saya ingin sokong awak, dan pada masa yang sama saya perlu jaga proses supaya sesi ini selamat dan berkesan.",
-            "Ayat itu meletakkan tekanan pada saya. Saya mahu kita bekerjasama, bukan mengawal satu sama lain.",
-            "Kita boleh capai hasil yang baik bila kita bekerjasama dalam peranan masing-masing.",
-            "Saya boleh teruskan sesi ini, tetapi dengan cara yang saling menghormati peranan masing-masing.",
-            "Ayat itu agak umum. Saya lebih ingin dengar pengalaman saya sebagai individu.",
-            "Bila budaya digeneralisasikan, ia boleh menutup cerita sebenar seseorang.",
-            "Saya lebih selesa bila kita bercakap tentang pengalaman spesifik, bukan budaya secara umum.",
-            "Saya nak pastikan kita elakkan andaian dan fokus pada cerita sebenar.",
-            "Setiap pengalaman memberi kesan berbeza, dan pengalaman awak tetap sah.",
-            "Perbandingan begitu boleh buat seseorang rasa pengalamannya tidak penting.",
-            "Dalam sesi ini, kita fokus pada apa yang memberi kesan kepada awak, bukan perbandingan.",
-            "Saya perlu jaga supaya pengalaman awak tidak diperkecilkan dalam ruang ini.",
-            "Pada masa yang sama, walaupun niatnya mungkin tidak jahat, kesannya pada awak tetap penting untuk difahami.",
-            "Bila kita terlalu fokus pada niat, kesan yang awak alami boleh terabai. Saya nak pastikan pengalaman awak tidak diperkecilkan.",
-            "Kita boleh akui niat orang lain, dan pada masa yang sama beri ruang pada apa yang awak rasa dan alami.",
-            "Dalam sesi ini, saya nak pastikan kita tidak menutup pengalaman awak hanya kerana ia kelihatan ‘kecil’ atau tidak disengajakan.",
-            "Walaupun ada persamaan, saya ingin dengar pengalaman awak sendiri tanpa mengandaikan ia sama dengan orang lain.",
-            "Saya nak pastikan pengalaman awak didengar sepenuhnya, bukan disamakan.",
-            "Persamaan boleh bantu, tapi saya tak mahu ia menutup cerita awak.",
-            "Saya ingin kekal terbuka untuk memahami pengalaman awak sebagai individu.",
-            "Perasaan awak penting, dan kita boleh bincang tanpa perlu menekan emosi itu.",
-            "Saya nak kita beri ruang pada emosi ini tanpa menilai cara ia diluahkan.",
-            "Kemarahan ini memberi maklumat penting tentang apa yang awak lalui.",
-            "Kita boleh beri ruang pada perasaan ini,saya ada bersama awak",
-            "Walaupun niat saya bukan begitu, kesannya tetap penting untuk kita lihat.",
-            "Saya nak berhenti sekejap dan perhatikan apa yang berlaku antara kita.",
-            "Apa yang awak rasa valid untuk diterokai di sini.",
-            "Mari kita lihat semula ayat itu dan kesannya.",
-            "Saya ingin faham apa yang buat awak rasa usaha itu terasa tidak berhasil.",
-            "Kita boleh lihat halangan tanpa menyalahkan diri awak.",
-            "Kita boleh teliti bersama apa yang menyukarkan perubahan itu.",
-            "Saya mahu kita fahami proses ini, bukan mencari salah.",
-            "Perasaan tidak menentukan nilai diri awak.",
-            "Kita boleh bincang perasaan tanpa menilai betul atau salah.",
-            "Emosi ini ada sebabnya, dan ia bukan satu kesalahan.",
-            "Ruang ini selamat untuk kita teroka perasaan tanpa penghakiman.",
-            "Walaupun orang lain mungkin mengalaminya berbeza, apa yang awak rasa sekarang tetap penting untuk difahami.",
-            "Bila pengalaman kita dibandingkan dengan orang lain, kesannya pada diri kita boleh terabai. Saya nak kita beri ruang pada pengalaman awak.",
-            "Dalam sesi ini, kita tak ukur pengalaman ikut piawaian orang lain—kita fahami apa maknanya untuk awak.",
-            "Saya mahu pastikan pengalaman awak tidak diperkecilkan di sini, walaupun ia kelihatan biasa pada orang lain."
-        ];
+        // Database Warna (Ringkas)
+        const dbGreen = ["Saya faham kebimbangan itu", "Bila ayat itu disebut", "Saya ingin teruskan sesi", "Saya boleh jelaskan peranan", "Bila ayat itu digunakan", "Ayat itu boleh menjejaskan", "Saya komited untuk membantu", "Saya boleh teruskan sesi", "Saya ingin sokong awak", "Ayat itu meletakkan tekanan", "Kita boleh capai hasil", "Ayat itu agak umum", "Bila budaya digeneralisasikan", "Saya lebih selesa bila", "Saya nak pastikan kita", "Setiap pengalaman memberi", "Perbandingan begitu boleh", "Dalam sesi ini, kita", "Saya perlu jaga supaya", "Pada masa yang sama", "Bila kita terlalu fokus", "Kita boleh akui niat", "Dalam sesi ini, saya", "Walaupun ada persamaan", "Saya nak pastikan pengalaman", "Persamaan boleh bantu", "Saya ingin kekal terbuka", "Perasaan awak penting", "Saya nak kita beri", "Kemarahan ini memberi", "Kita boleh beri ruang", "Walaupun niat saya bukan", "Saya nak berhenti sekejap", "Apa yang awak rasa valid", "Mari kita lihat semula", "Saya ingin faham apa", "Kita boleh lihat halangan", "Kita boleh teliti bersama", "Saya mahu kita fahami", "Perasaan tidak menentukan", "Kita boleh bincang perasaan", "Emosi ini ada sebabnya", "Ruang ini selamat untuk", "Walaupun orang lain mungkin", "Bila pengalaman kita dibandingkan", "Dalam sesi ini, kita tak", "Saya mahu pastikan pengalaman"];
+        const dbOrange = ["Saya faham awak mungkin", "Bunyi macam awak perlukan", "Saya dengar awak nak", "Masuk akal kalau awak", "Saya faham mungkin awak", "Saya dengar awak mungkin", "Saya faham awak nak", "Saya faham awak cuba", "Saya dengar keinginan awak", "Saya dengar betapa beratnya", "Saya faham itu yang", "Bunyi macam ayat itu", "Saya dengar awak rasa", "Saya faham ini buat", "Bunyi macam awak sangat", "Saya dengar banyak kekecewaan", "Saya faham kalau awak", "Saya faham usaha itu", "Perasaan itu boleh jadi", "Saya dengar konflik emosi", "Saya dengar perasaan awak", "Saya faham rasa bersalah", "Saya dengar awak cuba", "Bunyi macam awak cuba", "Saya dengar keraguan tentang"];
 
-        const dbOrange = [
-            "Saya faham awak mungkin risau sama ada saya boleh bantu awak dengan baik.",
-            "Bunyi macam awak perlukan keyakinan sebelum teruskan sesi ini.",
-            "Saya dengar awak nak pastikan sesi ini berbaloi untuk awak.",
-            "Masuk akal kalau awak nak rasa yakin dengan orang yang awak jumpa.",
-            "Saya faham mungkin awak maksudkan saya lebih ekspresif.",
-            "Saya dengar awak mungkin risau saya terlalu terlibat secara emosi.",
-            "Saya faham awak nak pastikan sesi ini objektif dan membantu.",
-            "Masuk akal kalau awak nak rasa selesa dengan gaya kaunselor.",
-            "Saya faham awak nak pastikan sesi ini beri manfaat.",
-            "Bunyi macam awak perlukan rasa kawalan dalam sesi ini.",
-            "Saya dengar awak mahu hasil yang jelas.",
-            "Masuk akal kalau awak nak rasa sesi ini berbaloi.",
-            "Saya faham awak cuba memahami konteks saya.",
-            "Bunyi macam awak cuba cari penjelasan.",
-            "Saya dengar keinginan awak untuk faham latar belakang.",
-            "Masuk akal kalau awak cuba buat sambungan.",
-            "Saya faham awak mungkin bandingkan dengan pengalaman lain.",
-            "Saya dengar awak cuba letakkan perspektif.",
-            "Bunyi macam awak cuba kuatkan diri.",
-            "Saya faham awak cuba rasionalisasikan.",
-            "Saya faham awak cuba melihat niat di sebalik apa yang berlaku.",
-            "Bunyi macam awak cuba menenangkan diri dengan cara itu.",
-            "Saya dengar awak cuba berlaku adil dalam menilai situasi ini.",
-            "Masuk akal kalau awak tak mahu membesarkan perkara ini.",
-            "Saya faham awak cuba mencari persamaan dengan saya.",
-            "Bunyi macam awak berharap saya boleh relate.",
-            "Saya faham kalau awak rasa lebih selesa dengan persamaan itu.",
-            "Saya dengar keinginan awak untuk difahami.",
-            "Saya faham kemarahan itu datang dari rasa terluka.",
-            "Bunyi macam emosi awak sedang sangat kuat sekarang.",
-            "Saya faham kalau awak rasa sangat marah.",
-            "Saya dengar betapa beratnya perkara ini.",
-            "Saya faham itu yang awak rasakan.",
-            "Bunyi macam ayat itu beri kesan pada awak.",
-            "Saya dengar awak rasa tidak dihormati.",
-            "Saya faham ini buat awak tidak selesa.",
-            "Bunyi macam awak sangat penat mencuba.",
-            "Saya dengar banyak kekecewaan di situ.",
-            "Saya faham kalau awak rasa putus asa.",
-            "Saya faham usaha itu berat.",
-            "Perasaan itu boleh jadi sangat mengelirukan.",
-            "Saya dengar konflik emosi yang berat.",
-            "Saya dengar perasaan awak agak bercampur-baur sekarang.",
-            "Saya faham rasa bersalah itu.",
-            "Saya dengar awak cuba letakkan perkara ini dalam perspektif.",
-            "Bunyi macam awak cuba menyalahkan diri sendiri.",
-            "Saya dengar keraguan tentang sama ada perasaan ini ‘wajar’ atau tidak.",
-            "Saya faham kalau awak tak mahu nampak berlebihan."
-        ];
-
-        const wilds = [
-            "Klien tiba-tiba hempas fail/buku!", "Masa tinggal 2 minit je lagi!", "Klien ni VVIP / Anak Dato'", 
-            "Klien cakap kuat gila (Menjerit)", "Ayat tu 'deep' sangat sampai awak sendiri terasa.", 
-            "Klien pusing cerita: 'Eh saya tak cakap pun macam tu!'", "Supervisor masuk bilik secara tiba-tiba.", 
-            "Klien mula menangis teresak-esak.", "Klien ugut nak viral-kan awak.", "Klien diam seribu bahasa."
-        ];
+        // Helper untuk check warna (Partial Match)
+        function determineClass(text) {
+            if (dbGreen.some(phrase => text.includes(phrase))) return { css: "card-green", label: "Terapeutik", badge: "badge-green" };
+            if (dbOrange.some(phrase => text.includes(phrase))) return { css: "card-orange", label: "Empati", badge: "badge-orange" };
+            return { css: "card-red", label: "Defensif", badge: "badge-red" };
+        }
 
         let seenRows = 0;
 
         function nextSit() {
             const item = situations[Math.floor(Math.random() * situations.length)];
-            
             document.getElementById('sitText').innerText = item.text;
             document.getElementById('topicBadge').innerText = "Kategori: " + item.tag.toUpperCase();
             document.getElementById('wildText').style.display = 'none';
-            
             document.getElementById('grid').innerHTML = '';
             document.getElementById('count').innerText = "0 Respon";
             seenRows = 0;
 
+            // HANTAR TAG KE SCRIPT
             fetch(`${scriptUrl}?action=set_context&tag=${item.tag}`, { mode: 'no-cors' })
-                .then(() => console.log("Context: " + item.tag));
+                .then(() => console.log("Set: " + item.tag));
         }
 
         function showWild() {
-            const text = wilds[Math.floor(Math.random() * wilds.length)];
-            const el = document.getElementById('wildText');
-            el.innerText = "⚡ " + text;
-            el.style.display = 'block';
+            const wilds = ["Klien hempas fail!", "Masa tinggal 2 minit!", "Klien VVIP", "Klien menjerit", "Ayat tu 'deep'", "Klien pusing cerita", "Supervisor masuk!", "Klien menangis", "Klien ugut viral", "Klien diam seribu bahasa"];
+            document.getElementById('wildText').innerText = "⚡ " + wilds[Math.floor(Math.random() * wilds.length)];
+            document.getElementById('wildText').style.display = 'block';
         }
 
         function resetGame() {
-            if(!confirm("Padam skrin?")) return;
+            if(!confirm("Reset?")) return;
             fetch(`${scriptUrl}?action=clear`, { mode: 'no-cors' }).then(() => {
                  document.getElementById('grid').innerHTML = '';
                  document.getElementById('count').innerText = "0 Respon";
@@ -221,26 +114,12 @@
                 .then(r => r.json())
                 .then(data => {
                     document.getElementById('count').innerText = data.length + " Respon";
-                    
-                    if (data.length < seenRows) {
-                        seenRows = 0;
-                        document.getElementById('grid').innerHTML = '';
-                    }
-
+                    if (data.length < seenRows) { seenRows = 0; document.getElementById('grid').innerHTML = ''; }
                     if (data.length > seenRows) {
-                        for (let i = seenRows; i < data.length; i++) {
-                            addCard(data[i]);
-                        }
+                        for (let i = seenRows; i < data.length; i++) addCard(data[i]);
                         seenRows = data.length;
                     }
-                })
-                .catch(e => console.log("Polling..."));
-        }
-
-        function determineClass(text) {
-            if (dbGreen.includes(text)) return { css: "card-green", label: "Terapeutik", badge: "badge-green" };
-            if (dbOrange.includes(text)) return { css: "card-orange", label: "Empati", badge: "badge-orange" };
-            return { css: "card-red", label: "Defensif", badge: "badge-red" };
+                }).catch(e => {});
         }
 
         function addCard(text) {
